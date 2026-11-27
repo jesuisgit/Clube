@@ -1,0 +1,13 @@
+<%- include('partials/header', { title: 'Criar conta' }) %>
+<div class="narrow card pad">
+  <h1>Criar conta</h1>
+  <% if (error) { %><p class="alert err"><%= error %></p><% } %>
+  <form method="post" action="/register" class="form">
+    <label>Nome <input name="name" value="<%= form.name || '' %>" required maxlength="80" autofocus></label>
+    <label>E-mail <input type="email" name="email" value="<%= form.email || '' %>" required></label>
+    <label>Senha (mínimo de 6 caracteres) <input type="password" name="password" minlength="6" required></label>
+    <button class="btn">Criar conta</button>
+  </form>
+  <p class="muted">Já tem conta? <a href="/login">Entrar</a>.</p>
+</div>
+<%- include('partials/footer') %>

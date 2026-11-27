@@ -1,0 +1,89 @@
+<%- include('partials/header', { title: cp.chapter_label + ' | ' + cp.club_name }) %>
+
+<% const dp = dateParts(cp.meeting_date); const past = isPast(cp.meeting_date); const loc = cp.location || DEFAULT_LOCATION; %>
+<p class="crumb"><a href="/">Clubes</a> / <a href="/clubs/<%= cp.club_id %>"><%= cp.club_name %></a> / <%= cp.chapter_label %></p>
+<h1><%= cp.chapter_label %></h1>
+<p class="author"><%= cp.book_title %></p>
+
+<div class="bridge">
+  <div>
+    <aside class="ticket<%= past ? ' past' : '' %>" aria-label="Encontro presencial">
+      <div class="stub">
+        <% if (dp) { %><span class="day"><%= dp.day %></span><span class="mon"><%= dp.month %></span><% } else { %><span class="mon">a definir</span><% } %>
+      </div>
+      <div class="info">
+        <h2>Encontro presencial</h2>
+        <% if (dp) { %><p><strong><%= dp.weekday %>, às <%= dp.time %></strong></p><% } %>
+        <p><%= loc %></p>
+        <p class="links">
+          <a href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(loc) %>" target="_blank" rel="noopener">Abrir no mapa</a>
+          <% if (dp) { %><a href="/checkpoints/<%= cp.id %>/agenda.ics">Adicionar à agenda</a><% } %>
+        </p>
+        <p class="note"><%= past ? 'Este encontro já aconteceu.' : 'Comente o que leu e leve suas ideias para a conversa ao vivo.' %></p>
+      </div>
+    </aside>
+
+    <% if (cp.recap) { %>
+      <section class="card pad recap"><h2>Como foi o encontro</h2><p class="text"><%= cp.recap %></p></section>
+    <% } %>
+    <% if (user && user.role === 'admin') { %>
+      <details class="card pad">
+        <summary><%= cp.recap ? 'Editar o resumo do encontro' : 'Registrar como foi o encontro' %></summary>
+        <form method="post" action="/checkpoints/<%= cp.id %>/recap" class="form">
+          <textarea name="recap" rows="4" maxlength="1500" placeholder="O que foi conversado, quem apareceu, o que vem a seguir"><%= cp.recap || '' %></textarea>
+          <button class="btn small">Salvar resumo</button>
+        </form>
+        <form method="post" action="/checkpoints/<%= cp.id %>/delete" onsubmit="return confirm('Excluir este checkpoint e os comentários dele?')"><button class="link danger">Excluir checkpoint</button></form>
+      </details>
+    <% } %>
+  </div>
+
+  <div>
+    <section class="card pad rsvp">
+      <h2>Quem vai?</h2>
+      <% if (user) { %>
+        <form method="post" action="/checkpoints/<%= cp.id %>/rsvp" class="seg">
+          <% [['going', 'Eu vou'], ['maybe', 'Talvez'], ['no', 'Não posso']].forEach(([v, l]) => { %>
+            <button name="status" value="<%= v %>" class="chip<%= mine === v ? ' on' : '' %>"><%= l %></button>
+          <% }) %>
+        </form>
+      <% } else { %><p class="muted small"><a href="/login?next=<%= encodeURIComponent('/checkpoints/' + cp.id) %>">Entre</a> para confirmar presença.</p><% } %>
+      <p class="small"><strong><%= plural(going.length, 'confirmado', 'confirmados') %></strong>, <%= maybe.length %> em dúvida</p>
+      <div class="faces">
+        <% going.forEach(m => { %><a href="/usuarios/<%= m.id %>" title="<%= m.name %>"><%- include('partials/avatar', { u: m, size: 'md' }) %></a><% }) %>
+      </div>
+    </section>
+    <iframe class="map" title="Mapa do local do encontro" loading="lazy" src="<%= mapSrc(loc) %>"></iframe>
+  </div>
+</div>
+
+<section id="conversa">
+  <h2 class="cat">Conversa online: <%= cp.chapter_label %></h2>
+  <p class="muted">Aqui só se fala deste trecho. Não adiante o que vem depois.</p>
+  <nav class="sort" aria-label="Ordenar comentários">
+    Ordenar:
+    <a class="<%= ordem === 'antigos' ? 'on' : '' %>" href="?ordem=antigos#conversa">Mais antigos</a>
+    <a class="<%= ordem === 'recentes' ? 'on' : '' %>" href="?ordem=recentes#conversa">Mais recentes</a>
+    <a class="<%= ordem === 'curtidas' ? 'on' : '' %>" href="?ordem=curtidas#conversa">Mais curtidos</a>
+    <span class="muted small"><%= plural(total, 'comentário', 'comentários') %></span>
+  </nav>
+
+  <div class="thread">
+    <% if (!tops.length) { %><p class="card pad muted">Ninguém comentou ainda. Seja a primeira pessoa a puxar a conversa.</p><% } %>
+    <% tops.forEach(m => { %><%- include('partials/comment', { m, reply: false }) %><% }) %>
+  </div>
+
+  <% if (user) { %>
+    <form method="post" action="/checkpoints/<%= cp.id %>/comments" class="post newpost">
+      <aside class="author"><%- include('partials/avatar', { u: user, size: 'md' }) %><span class="name"><%= user.name %></span></aside>
+      <div class="body form">
+        <label>Nova resposta <textarea name="content" rows="4" maxlength="1500" required placeholder="O que você achou deste trecho?"></textarea></label>
+        <button class="btn">Publicar comentário</button>
+      </div>
+    </form>
+  <% } else { %>
+    <p class="card pad"><a href="/login?next=<%= encodeURIComponent('/checkpoints/' + cp.id) %>">Entre</a> ou <a href="/register">crie uma conta</a> para comentar, curtir e responder.</p>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

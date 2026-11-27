@@ -1,0 +1,13 @@
+<%- include('partials/header', { title: 'Entrar' }) %>
+<div class="narrow card pad">
+  <h1>Entrar</h1>
+  <% if (info) { %><p class="alert ok"><%= info %></p><% } %>
+  <% if (error) { %><p class="alert err"><%= error %></p><% } %>
+  <form method="post" action="/login" class="form">
+    <label>E-mail <input type="email" name="email" required autofocus></label>
+    <label>Senha <input type="password" name="password" required></label>
+    <button class="btn">Entrar</button>
+  </form>
+  <p class="muted">Ainda não tem conta? <a href="/register">Cadastre-se</a>.</p>
+</div>
+<%- include('partials/footer') %>

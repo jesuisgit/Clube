@@ -1,0 +1,103 @@
+<%- include('partials/header', { title: 'Clubes de leitura' }) %>
+
+<section class="hero">
+  <h1>Leia junto, comente sem spoiler e encontre os leitores pessoalmente.</h1>
+  <p>Cada clube lê um livro por etapas. Online, a conversa fica restrita ao trecho lido. No fim de cada etapa, o grupo se reúne na biblioteca do IFSP para continuar a conversa ao vivo.</p>
+  <div class="cta">
+    <a class="btn" href="#clubes">Ver os clubes</a>
+    <% if (!user) { %><a class="btn ghost" href="/register">Criar conta</a><% } else if (user.role === 'admin') { %><a class="btn ghost" href="/admin#novo">Criar clube</a><% } %>
+  </div>
+  <ul class="strip">
+    <li><b><%= stats.clubs %></b> clubes</li>
+    <li><b><%= stats.readers %></b> leitores</li>
+    <li><b><%= stats.meetings %></b> encontros marcados</li>
+    <li><b><%= stats.posts %></b> comentários</li>
+  </ul>
+</section>
+
+<section>
+  <h2 class="cat">Próximos encontros</h2>
+  <% if (!upcoming.length) { %><p class="card pad muted">Nenhum encontro marcado por enquanto.</p><% } %>
+  <div class="meet-grid">
+    <% upcoming.forEach(k => { const dp = dateParts(k.meeting_date); %>
+      <a class="meet card" href="/checkpoints/<%= k.id %>">
+        <span class="datebox"><b><%= dp.day %></b><span><%= dp.month %></span></span>
+        <span><strong><%= k.club_name %></strong><br><span class="muted small"><%= k.chapter_label %></span><br>
+          <span class="small"><%= dp.weekday %>, <%= dp.time %></span><br>
+          <span class="small muted"><%= plural(k.going, 'confirmado', 'confirmados') %></span></span>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<section id="clubes">
+  <h2 class="cat">Clubes de leitura</h2>
+  <form class="filters card pad" method="get" action="/#clubes">
+    <input type="search" name="q" placeholder="Buscar por clube, livro ou autor" value="<%= q %>" aria-label="Buscar">
+    <select name="genero" aria-label="Gênero">
+      <option value="">Todos os gêneros</option>
+      <% genres.forEach(g => { %><option value="<%= g.genre %>"<%= g.genre === genre ? ' selected' : '' %>><%= g.genre %></option><% }) %>
+    </select>
+    <button class="btn">Buscar</button>
+    <% if (q || genre) { %><a href="/#clubes">Limpar filtros</a><% } %>
+  </form>
+  <% if (!clubs.length) { %><p class="muted">Nenhum clube encontrado.</p><% } %>
+  <div class="club-grid">
+    <% clubs.forEach(c => { %>
+      <a class="club card" href="/clubs/<%= c.id %>">
+        <%- include('partials/cover', { c, size: 'md' }) %>
+        <div class="club-info">
+          <span class="pill"><%= c.genre %></span>
+          <h3><%= c.name %></h3>
+          <p class="muted small"><%= c.book_title %>, <%= c.book_author %></p>
+          <p class="desc"><%= c.description %></p>
+          <p class="small muted"><%= plural(c.members, 'membro', 'membros') %>, <%= plural(c.checkpoints, 'checkpoint', 'checkpoints') %></p>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+</section>
+
+<div class="two-col">
+  <section>
+    <h2 class="cat">Atividade recente</h2>
+    <ul class="feed card">
+      <% if (!recent.length) { %><li class="muted">Ainda não há comentários.</li><% } %>
+      <% recent.forEach(m => { %>
+        <li>
+          <%- include('partials/avatar', { u: { id: m.author_id, name: m.author, has_avatar: m.has_avatar }, size: 'sm' }) %>
+          <div>
+            <a href="/usuarios/<%= m.author_id %>"><strong><%= m.author %></strong></a> em
+            <a href="/checkpoints/<%= m.checkpoint_id %>#c<%= m.id %>"><%= m.club_name %>, <%= m.chapter_label %></a>
+            <p class="snippet"><%= m.content.length > 110 ? m.content.slice(0, 110) + '…' : m.content %></p>
+            <time class="muted small"><%= fmtStamp(m.created_at) %></time>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+  <section id="como-funciona">
+    <h2 class="cat">Como funciona</h2>
+    <ol class="steps card">
+      <li><strong>Entre em um clube.</strong> Crie sua conta, escolha um livro e participe da conversa.</li>
+      <li><strong>Leia por checkpoints.</strong> Cada etapa tem a sua própria conversa, sem spoilers do que vem depois.</li>
+      <li><strong>Confirme presença.</strong> Diga se vai ao encontro e adicione a data à sua agenda.</li>
+      <li><strong>Encontre-se na biblioteca.</strong> A conversa continua ao vivo, com café e livros na mesa.</li>
+    </ol>
+  </section>
+</div>
+
+<section id="local">
+  <h2 class="cat">Onde nos encontramos</h2>
+  <div class="where card">
+    <div class="pad">
+      <h3>Biblioteca do IFSP, Campus São Paulo</h3>
+      <p>Rua Pedro Vicente, 625, Canindé, São Paulo, SP, CEP 01109-010.</p>
+      <p class="muted">Fica perto da estação Armênia do metrô. Todos os encontros dos clubes acontecem na área da biblioteca, nos dias e horários de cada checkpoint.</p>
+      <a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent('IFSP Campus São Paulo, Rua Pedro Vicente, 625, São Paulo') %>">Abrir no mapa</a>
+    </div>
+    <iframe class="map" title="Mapa do IFSP Campus São Paulo" loading="lazy" src="<%= mapSrc('IFSP Campus São Paulo, Rua Pedro Vicente, 625, São Paulo') %>"></iframe>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

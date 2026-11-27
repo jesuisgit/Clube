@@ -1,0 +1,36 @@
+<%- include('partials/header', { title: 'Painel' }) %>
+<h1>Painel do administrador</h1>
+
+<h2 class="cat" id="novo">Criar clube</h2>
+<div class="card pad"><%- include('partials/club-form', { c: null, action: '/clubs', submitLabel: 'Criar clube' }) %></div>
+
+<h2 class="cat">Clubes</h2>
+<div class="card scroll"><table>
+  <thead><tr><th>Clube</th><th>Livro</th><th>Gênero</th><th>Membros</th><th>Checkpoints</th><th></th></tr></thead>
+  <tbody>
+    <% clubs.forEach(c => { %><tr><td><%= c.name %></td><td><%= c.book_title %></td><td><%= c.genre %></td><td><%= c.members %></td><td><%= c.checkpoints %></td>
+      <td><a href="/clubs/<%= c.id %>">Abrir e editar</a></td></tr><% }) %>
+  </tbody>
+</table></div>
+
+<h2 class="cat" id="usuarios">Usuários</h2>
+<div class="card scroll"><table>
+  <thead><tr><th>Nome</th><th>E-mail</th><th>Papel</th><th>Desde</th><th></th></tr></thead>
+  <tbody>
+    <% users.forEach(u => { %><tr><td><a href="/usuarios/<%= u.id %>"><%= u.name %></a></td><td><%= u.email %></td><td><%= u.role %></td><td><%= fmtMonth(u.created_at) %></td>
+      <td><% if (u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/role">
+        <input type="hidden" name="role" value="<%= u.role === 'admin' ? 'user' : 'admin' %>">
+        <button class="link"><%= u.role === 'admin' ? 'Tornar usuário' : 'Tornar admin' %></button></form><% } %></td></tr><% }) %>
+  </tbody>
+</table></div>
+
+<h2 class="cat">Moderação: últimos comentários</h2>
+<ul class="feed card">
+  <% if (!comments.length) { %><li class="muted">Nenhum comentário.</li><% } %>
+  <% comments.forEach(m => { %><li><div>
+    <strong><%= m.author %></strong> em <a href="/checkpoints/<%= m.checkpoint_id %>#c<%= m.id %>"><%= m.club_name %></a>
+    <p class="snippet"><%= m.content.length > 140 ? m.content.slice(0, 140) + '…' : m.content %></p>
+    <form method="post" action="/comments/<%= m.id %>/delete" onsubmit="return confirm('Excluir este comentário?')"><button class="link danger">Excluir</button></form>
+  </div></li><% }) %>
+</ul>
+<%- include('partials/footer') %>

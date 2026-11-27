@@ -1,0 +1,17 @@
+<form method="post" action="<%= action %>" enctype="multipart/form-data" class="form">
+  <label>Nome do clube <input name="name" required maxlength="80" value="<%= c ? c.name : '' %>"></label>
+  <div class="two">
+    <label>Livro <input name="book_title" required maxlength="120" value="<%= c ? c.book_title : '' %>"></label>
+    <label>Autor <input name="book_author" required maxlength="120" value="<%= c ? c.book_author : '' %>"></label>
+  </div>
+  <div class="two">
+    <label>Gênero <input name="genre" list="generos" maxlength="40" value="<%= c ? c.genre : '' %>">
+      <datalist id="generos"><% GENRES.forEach(g => { %><option value="<%= g %>"><% }) %></datalist></label>
+    <label>Cor da capa <input type="color" name="cover_color" value="<%= c ? c.cover_color : COVER_COLORS[0] %>"></label>
+  </div>
+  <label>Descrição <textarea name="description" rows="3" maxlength="500"><%= c ? c.description : '' %></textarea></label>
+  <label>Imagem de capa (opcional) <input type="file" name="cover" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+  <p class="muted small">Sem imagem, o clube ganha uma capa de cor sólida com o título do livro. Tamanho máximo: 2 MB.</p>
+  <% if (c && c.has_cover) { %><label class="check"><input type="checkbox" name="remove_cover" value="1"> Remover a imagem e voltar à capa de cor</label><% } %>
+  <button class="btn"><%= submitLabel %></button>
+</form>

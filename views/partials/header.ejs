@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' | ' : '' %>Clube de Leitura</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="/">Clube de Leitura<small>do virtual ao presencial</small></a>
+    <nav>
+      <a href="/#clubes">Clubes</a>
+      <a href="/#local">Onde nos encontramos</a>
+      <% if (user) { %>
+        <% if (user.role === 'admin') { %><a href="/admin">Painel</a><% } %>
+        <a class="me" href="/perfil"><%- include('avatar', { u: user, size: 'sm' }) %><%= user.name.split(' ')[0] %></a>
+        <a href="/logout">Sair</a>
+      <% } else { %>
+        <a href="/login">Entrar</a>
+        <a class="btn small" href="/register">Criar conta</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<% if (flash) { %><p class="alert <%= flash.type %>" role="status"><%= flash.msg %></p><% } %>

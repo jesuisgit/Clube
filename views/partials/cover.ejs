@@ -1,0 +1,3 @@
+<% const sz = typeof size !== 'undefined' ? size : 'md'; %>
+<% if (c.has_cover) { %><img class="cover <%= sz %>" src="/img/club/<%= c.id %>" alt="Capa de <%= c.book_title %>">
+<% } else { %><div class="cover generic <%= sz %>" style="background:<%= c.cover_color %>;color:<%= textOn(c.cover_color) %>" role="img" aria-label="Capa de <%= c.book_title %>"><strong><%= c.book_title %></strong><span><%= c.book_author %></span></div><% } %>

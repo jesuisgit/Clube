@@ -1,0 +1,49 @@
+<%- include('partials/header', { title: p.name }) %>
+
+<div class="profile card pad">
+  <%- include('partials/avatar', { u: p, size: 'lg' }) %>
+  <div>
+    <h1><%= p.name %> <% if (p.role === 'admin') { %><span class="pill gold">admin</span><% } %></h1>
+    <p class="muted">Leitor desde <%= fmtMonth(p.created_at) %>, <%= plural(postCount, 'post', 'posts') %>, <%= plural(clubs.length, 'clube', 'clubes') %></p>
+    <p><%= p.bio || 'Ainda não escreveu uma bio.' %></p>
+  </div>
+</div>
+
+<% if (own) { %>
+  <details class="card pad">
+    <summary>Editar perfil e foto</summary>
+    <form method="post" action="/perfil" enctype="multipart/form-data" class="form">
+      <label>Nome <input name="name" required maxlength="80" value="<%= p.name %>"></label>
+      <label>Bio <textarea name="bio" rows="3" maxlength="300" placeholder="Conte o que você gosta de ler"><%= p.bio %></textarea></label>
+      <label>Foto de perfil <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+      <p class="muted small">JPG, PNG, WEBP ou GIF de até 2 MB. Sem foto, aparecem as suas iniciais.</p>
+      <% if (p.has_avatar) { %><label class="check"><input type="checkbox" name="remove_avatar" value="1"> Remover a foto atual</label><% } %>
+      <button class="btn">Salvar perfil</button>
+    </form>
+  </details>
+<% } %>
+
+<h2 class="cat">Clubes</h2>
+<% if (!clubs.length) { %><p class="card pad muted">Ainda não participa de nenhum clube.</p><% } %>
+<div class="club-grid">
+  <% clubs.forEach(c => { %>
+    <a class="club card" href="/clubs/<%= c.id %>">
+      <%- include('partials/cover', { c, size: 'sm' }) %>
+      <div class="club-info"><h3><%= c.name %></h3><p class="muted small"><%= c.book_title %></p></div>
+    </a>
+  <% }) %>
+</div>
+
+<h2 class="cat">Últimos comentários</h2>
+<ul class="feed card">
+  <% if (!posts.length) { %><li class="muted">Nenhum comentário ainda.</li><% } %>
+  <% posts.forEach(m => { %>
+    <li><div>
+      <a href="/checkpoints/<%= m.checkpoint_id %>#c<%= m.id %>"><%= m.club_name %>, <%= m.chapter_label %></a>
+      <p class="snippet"><%= m.content.length > 160 ? m.content.slice(0, 160) + '…' : m.content %></p>
+      <time class="muted small"><%= fmtStamp(m.created_at) %>, <%= plural(m.likes, 'curtida', 'curtidas') %></time>
+    </div></li>
+  <% }) %>
+</ul>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,34 @@
+<article class="post<%= reply ? ' reply' : '' %>" id="c<%= m.id %>">
+  <aside class="author">
+    <%- include('avatar', { u: { id: m.author_id, name: m.author, has_avatar: m.has_avatar }, size: reply ? 'sm' : 'md' }) %>
+    <a class="name" href="/usuarios/<%= m.author_id %>"><%= m.author %></a>
+    <% if (m.role === 'admin') { %><span class="pill gold">admin</span><% } %>
+    <% if (!reply) { %><span class="muted small"><%= plural(m.author_posts, 'post', 'posts') %></span><span class="muted small">desde <%= fmtMonth(m.author_since) %></span><% } %>
+  </aside>
+  <div class="body">
+    <div class="meta"><time><%= fmtStamp(m.created_at) %></time><% if (m.edited) { %><span>(editado)</span><% } %><a href="#c<%= m.id %>">#<%= m.id %></a></div>
+    <p class="text"><%= m.content %></p>
+    <div class="actions">
+      <% if (user) { %>
+        <form method="post" action="/comments/<%= m.id %>/like"><button class="chip<%= m.liked ? ' on' : '' %>" aria-label="Curtir"><%= m.liked ? '♥' : '♡' %> <%= m.likes %></button></form>
+        <details class="pop"><summary>Responder</summary>
+          <form method="post" action="/checkpoints/<%= cp.id %>/comments" class="form">
+            <input type="hidden" name="parent_id" value="<%= m.id %>">
+            <textarea name="content" rows="2" maxlength="1500" required placeholder="Responder a <%= m.author %>"></textarea>
+            <button class="btn small">Enviar resposta</button>
+          </form></details>
+        <% if (user.id === m.author_id) { %>
+          <details class="pop"><summary>Editar</summary>
+            <form method="post" action="/comments/<%= m.id %>/edit" class="form">
+              <textarea name="content" rows="3" maxlength="1500" required><%= m.content %></textarea>
+              <button class="btn small">Salvar</button>
+            </form></details>
+        <% } %>
+        <% if (user.id === m.author_id || user.role === 'admin') { %>
+          <form method="post" action="/comments/<%= m.id %>/delete" onsubmit="return confirm('Excluir este comentário e as respostas dele?')"><button class="link danger">Excluir</button></form>
+        <% } %>
+      <% } else { %><span class="chip static">♡ <%= m.likes %></span><% } %>
+    </div>
+    <% if (!reply) { (replies[m.id] || []).forEach(r => { %><%- include('comment', { m: r, reply: true }) %><% }); } %>
+  </div>
+</article>

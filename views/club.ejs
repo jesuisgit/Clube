@@ -1,0 +1,62 @@
+<%- include('partials/header', { title: club.name }) %>
+
+<p class="crumb"><a href="/">Clubes</a> / <%= club.name %></p>
+<div class="club-layout">
+  <aside class="side card pad">
+    <%- include('partials/cover', { c: club, size: 'lg' }) %>
+    <% if (user) { %>
+      <form method="post" action="/clubs/<%= club.id %>/<%= joined ? 'leave' : 'join' %>">
+        <button class="btn<%= joined ? ' ghost' : '' %> block"><%= joined ? 'Sair do clube' : 'Participar do clube' %></button>
+      </form>
+    <% } else { %><a class="btn block" href="/login?next=<%= encodeURIComponent('/clubs/' + club.id) %>">Entre para participar</a><% } %>
+    <h3><%= plural(memberCount, 'membro', 'membros') %></h3>
+    <div class="faces">
+      <% members.forEach(m => { %><a href="/usuarios/<%= m.id %>" title="<%= m.name %>"><%- include('partials/avatar', { u: m, size: 'md' }) %></a><% }) %>
+    </div>
+  </aside>
+
+  <div>
+    <span class="pill"><%= club.genre %></span>
+    <h1><%= club.name %></h1>
+    <p class="author"><%= club.book_title %>, <%= club.book_author %></p>
+    <p class="lead"><%= club.description %></p>
+
+    <h2 class="cat">Checkpoints de leitura</h2>
+    <div class="topics card">
+      <% if (!checkpoints.length) { %><p class="pad muted">Ainda não há checkpoints neste clube.</p><% } %>
+      <% checkpoints.forEach((k, i) => { const dp = dateParts(k.meeting_date); %>
+        <a class="topic" href="/checkpoints/<%= k.id %>">
+          <span class="topic-ico"><%= i + 1 %></span>
+          <span class="topic-main"><strong><%= k.chapter_label %></strong>
+            <span class="muted small"><% if (dp) { %>Encontro: <%= dp.weekday %>, <%= dp.day %> de <%= dp.month %>, <%= dp.time %><% } else { %>Encontro a definir<% } %>
+              <% if (isPast(k.meeting_date)) { %> (já aconteceu)<% } %></span></span>
+          <span class="topic-stat"><b><%= k.comments %></b> <%= k.comments === 1 ? 'comentário' : 'comentários' %></span>
+          <span class="topic-stat"><b><%= k.going %></b> <%= k.going === 1 ? 'confirmado' : 'confirmados' %></span>
+          <span class="topic-last muted small"><%= k.last_activity ? 'Último: ' + fmtStamp(k.last_activity) : 'Sem comentários' %></span>
+        </a>
+      <% }) %>
+    </div>
+
+    <% if (user && user.role === 'admin') { %>
+      <h2 class="cat">Administração do clube</h2>
+      <details class="card pad" open>
+        <summary>Adicionar checkpoint com encontro presencial</summary>
+        <form method="post" action="/clubs/<%= club.id %>/checkpoints" class="form">
+          <label>Trecho de leitura <input name="chapter_label" placeholder="Capítulos 1 a 10" required maxlength="80"></label>
+          <label>Data e horário do encontro <input type="datetime-local" name="meeting_date"></label>
+          <label>Local <input name="location" maxlength="200" value="<%= DEFAULT_LOCATION %>"></label>
+          <button class="btn">Salvar checkpoint</button>
+        </form>
+      </details>
+      <details class="card pad">
+        <summary>Editar clube e capa</summary>
+        <%- include('partials/club-form', { c: club, action: '/clubs/' + club.id + '/edit', submitLabel: 'Salvar alterações' }) %>
+      </details>
+      <form method="post" action="/clubs/<%= club.id %>/delete" onsubmit="return confirm('Excluir este clube com todos os checkpoints e comentários?')">
+        <button class="link danger">Excluir clube</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
